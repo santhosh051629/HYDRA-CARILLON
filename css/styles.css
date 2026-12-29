@@ -398,13 +398,31 @@ body {
 
 #controls-hint {
   position: absolute;
-  bottom: 14px;
+  bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 0.85rem;
-  color: #8b949e;
+  max-width: calc(100vw - 24px);
+  padding: 6px 14px;
+  background: rgba(13, 17, 23, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+  font-size: 0.82rem;
+  color: #e6edf3;
   pointer-events: none;
   text-align: center;
-  white-space: nowrap;
+  line-height: 1.5;
   z-index: 5;
+}
+
+#controls-hint kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #f2cc60;
+  background: rgba(33, 38, 45, 0.95);
+  border: 1px solid rgba(242, 204, 96, 0.45);
+  border-radius: 5px;
 }
