@@ -18,6 +18,13 @@ const ui = {
   chordWrap: document.getElementById("chord-wrap"),
   chordNotes: document.getElementById("chord-notes"),
   chordFeedback: document.getElementById("chord-feedback"),
+  meterNorthCard: document.getElementById("meter-north-card"),
+  meterNorthVal: document.getElementById("meter-north-val"),
+  meterNorthFill: document.getElementById("meter-north-fill"),
+  meterSouthCard: document.getElementById("meter-south-card"),
+  meterSouthVal: document.getElementById("meter-south-val"),
+  meterSouthFill: document.getElementById("meter-south-fill"),
+  safetyAlert: document.getElementById("safety-alert"),
   controlsHint: document.getElementById("controls-hint"),
 
   screenMenu: document.getElementById("screen-menu"),

@@ -294,6 +294,31 @@ export class Game {
       this.ui.chordFeedback.textContent =
         this.chordErrorTimer > 0 || this.chordComplete ? this.chordFeedback : "";
     }
+
+    // Separate supply meters per chute (throughput = supply * split)
+    const northThroughput = this.delta.supply * this.delta.northFlow;
+    const southThroughput = this.delta.supply * this.delta.southFlow;
+    const northUnsafe = northThroughput < 0.2 || northThroughput > 0.85;
+    const southUnsafe = southThroughput < 0.2 || southThroughput > 0.85;
+
+    if (this.ui.meterNorthVal) {
+      this.ui.meterNorthVal.textContent = `${Math.round(northThroughput * 100)}%`;
+      this.ui.meterNorthFill.style.width = `${Math.min(100, northThroughput * 100)}%`;
+      this.ui.meterNorthCard.classList.toggle("unsafe", northUnsafe);
+    }
+    if (this.ui.meterSouthVal) {
+      this.ui.meterSouthVal.textContent = `${Math.round(southThroughput * 100)}%`;
+      this.ui.meterSouthFill.style.width = `${Math.min(100, southThroughput * 100)}%`;
+      this.ui.meterSouthCard.classList.toggle("unsafe", southUnsafe);
+    }
+    if (this.ui.safetyAlert) {
+      const warnings = [];
+      if (northUnsafe) warnings.push("North");
+      if (southUnsafe) warnings.push("South");
+      this.ui.safetyAlert.textContent = warnings.length
+        ? `UNSAFE SUPPLY: ${warnings.join(" & ")} chute!`
+        : "";
+    }
   }
 
   resize() {
