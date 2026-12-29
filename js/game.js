@@ -202,9 +202,15 @@ export class Game {
     this.setScreen("playing");
   }
 
+  getGateStatus() {
+    if (this.chordComplete) return "OPEN";
+    if (this.chordProgress > 0) return "ACTIVATING";
+    return "LOCKED";
+  }
+
   triggerGate(gate) {
-    this.delta.cycleGate(gate);
     this.audio.playBell(gate.freq);
+    gate.pulse = 1.0;
 
     if (this.state === "playing" && !this.chordComplete) {
       const expected = this.chordSequence[this.chordProgress];
@@ -213,17 +219,21 @@ export class Game {
         this.chordErrorTimer = 0;
         if (this.chordProgress >= this.chordSequence.length) {
           this.chordComplete = true;
-          this.chordFeedback = "Chord Matched!";
+          this.chordFeedback = "Chord Matched! Gates OPEN — steer flow!";
         } else {
-          this.chordFeedback = "";
+          this.chordFeedback = "Activating gates...";
         }
       } else {
         this.chordProgress = 0;
         this.chordErrorTimer = 1.4;
-        this.chordFeedback = `Wrong note (${gate.note})! Resetting sequence.`;
+        this.chordFeedback = `Wrong note (${gate.note})! Gates LOCKED — reset.`;
       }
+      this.syncHud();
+      return;
     }
 
+    // Only steer flow once the chord has opened the gates
+    this.delta.cycleGate(gate);
     this.syncHud();
   }
 
@@ -392,7 +402,7 @@ export class Game {
   draw() {
     this.ctx.clearRect(0, 0, this.width, this.height);
     const nearby = this.state === "playing" ? this.getNearbyGate() : null;
-    this.delta.draw(this.ctx, this.width, this.height, nearby ? nearby.id : null);
+    this.delta.draw(this.ctx, this.width, this.height, nearby ? nearby.id : null, this.getGateStatus());
     this.water.draw(this.ctx, this.width, this.height);
     if (this.state === "playing" || this.state === "paused") {
       this.player.draw(this.ctx);

@@ -159,7 +159,7 @@ export class BraidedDelta {
     }
   }
 
-  draw(ctx, width, height, nearbyGateId = null) {
+  draw(ctx, width, height, nearbyGateId = null, gateStatus = "LOCKED") {
     // Draw canal banks (outer)
     ctx.save();
     ctx.lineCap = "round";
@@ -231,7 +231,13 @@ export class BraidedDelta {
       ctx.fillStyle = "#161b22";
       ctx.fill();
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = gate.state === 0 ? "#f2cc60" : gate.state === -1 ? "#58a6ff" : "#3fb950";
+      if (gateStatus === "LOCKED") {
+        ctx.strokeStyle = "#f85149";
+      } else if (gateStatus === "ACTIVATING") {
+        ctx.strokeStyle = "#f2cc60";
+      } else {
+        ctx.strokeStyle = gate.state === 0 ? "#3fb950" : gate.state === -1 ? "#58a6ff" : "#3fb950";
+      }
       ctx.stroke();
 
       // Direction indicator
@@ -239,8 +245,14 @@ export class BraidedDelta {
       ctx.font = "bold 12px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      const arrow = gate.state === -1 ? "▲" : gate.state === 1 ? "▼" : "●";
-      ctx.fillText(`${gate.label}${arrow}`, gx, gy);
+      const arrow = gateStatus !== "OPEN" ? "🔒" : gate.state === -1 ? "▲" : gate.state === 1 ? "▼" : "●";
+      ctx.fillText(gateStatus !== "OPEN" ? `${gate.label}` : `${gate.label}${arrow}`, gx, gy);
+
+      // Gate status mini-tag below bell
+      ctx.font = "700 9px system-ui, sans-serif";
+      ctx.fillStyle =
+        gateStatus === "LOCKED" ? "#f85149" : gateStatus === "ACTIVATING" ? "#f2cc60" : "#7ee787";
+      ctx.fillText(gateStatus, gx, gy + 26);
     }
 
     ctx.restore();
