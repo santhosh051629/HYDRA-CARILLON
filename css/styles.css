@@ -95,10 +95,81 @@ body {
   top: 66px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(320px, 80vw);
+  width: min(360px, 86vw);
   text-align: center;
   pointer-events: none;
   z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#chord-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: rgba(22, 27, 34, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 6px 12px;
+  backdrop-filter: blur(6px);
+}
+
+#chord-wrap.error {
+  border-color: rgba(248, 81, 73, 0.8);
+  background: rgba(68, 22, 22, 0.82);
+}
+
+#chord-wrap.complete {
+  border-color: rgba(63, 185, 80, 0.8);
+  background: rgba(18, 48, 26, 0.82);
+}
+
+#chord-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8b949e;
+  font-weight: 700;
+}
+
+#chord-notes {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.chord-note {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: rgba(48, 54, 61, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #c9d1d9;
+}
+
+.chord-note.matched {
+  background: rgba(63, 185, 80, 0.25);
+  border-color: #3fb950;
+  color: #7ee787;
+}
+
+.chord-note.next {
+  border-color: #f2cc60;
+  color: #f2cc60;
+}
+
+#chord-feedback {
+  font-size: 0.75rem;
+  font-weight: 600;
+  min-height: 1em;
+  color: #f85149;
+}
+
+#chord-wrap.complete #chord-feedback {
+  color: #7ee787;
 }
 
 #stability-label {

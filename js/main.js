@@ -12,6 +12,9 @@ const ui = {
 
   stabilityWrap: document.getElementById("stability-wrap"),
   stabilityFill: document.getElementById("stability-fill"),
+  chordWrap: document.getElementById("chord-wrap"),
+  chordNotes: document.getElementById("chord-notes"),
+  chordFeedback: document.getElementById("chord-feedback"),
   controlsHint: document.getElementById("controls-hint"),
 
   screenMenu: document.getElementById("screen-menu"),

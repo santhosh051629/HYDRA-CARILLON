@@ -22,10 +22,13 @@ export class Game {
 
     this.timeLeft = ROUND_TIME;
     this.holdTime = 0;
-    this.player.x = this.width * 0.12;
-    this.player.y = this.height * 0.5;
-    this.gateCooldowns.clear();
     this.targetNorth = 0.7;
+
+    this.chordSequence = ["C5", "E5", "G5"];
+    this.chordProgress = 0;
+    this.chordComplete = false;
+    this.chordFeedback = "";
+    this.chordErrorTimer = 0;
 
     this.lastTime = 0;
     this.fpsAccumulator = 0;
@@ -177,6 +180,18 @@ export class Game {
     // Pick a reachable target split (e.g., 25%..75% in 5% steps, avoiding 50%)
     const options = [0.25, 0.30, 0.35, 0.40, 0.60, 0.65, 0.70, 0.75];
     this.targetNorth = options[Math.floor(Math.random() * options.length)];
+    const chords = [
+      ["C5", "E5", "G5"],
+      ["D5", "G5", "A5"],
+      ["C5", "D5", "E5"],
+      ["E5", "G5", "A5"],
+    ];
+    this.chordSequence = chords[Math.floor(Math.random() * chords.length)];
+    this.chordProgress = 0;
+    this.chordComplete = false;
+    this.chordFeedback = "";
+    this.chordErrorTimer = 0;
+
     this.timeLeft = ROUND_TIME;
     this.holdTime = 0;
     this.player.x = this.width * 0.12;
@@ -190,6 +205,25 @@ export class Game {
   triggerGate(gate) {
     this.delta.cycleGate(gate);
     this.audio.playBell(gate.freq);
+
+    if (this.state === "playing" && !this.chordComplete) {
+      const expected = this.chordSequence[this.chordProgress];
+      if (gate.note === expected) {
+        this.chordProgress += 1;
+        this.chordErrorTimer = 0;
+        if (this.chordProgress >= this.chordSequence.length) {
+          this.chordComplete = true;
+          this.chordFeedback = "Chord Matched!";
+        } else {
+          this.chordFeedback = "";
+        }
+      } else {
+        this.chordProgress = 0;
+        this.chordErrorTimer = 1.4;
+        this.chordFeedback = `Wrong note (${gate.note})! Resetting sequence.`;
+      }
+    }
+
     this.syncHud();
   }
 
@@ -204,6 +238,28 @@ export class Game {
     this.ui.targetEl.textContent = `${targetN}% / ${targetS}%`;
     this.ui.timerEl.textContent = `${Math.ceil(this.timeLeft)}s`;
     this.ui.stabilityFill.style.width = `${Math.min(100, (this.holdTime / HOLD_REQUIRED) * 100)}%`;
+
+    if (this.ui.chordNotes) {
+      this.ui.chordNotes.innerHTML = this.chordSequence
+        .map((note, idx) => {
+          const cls =
+            idx < this.chordProgress
+              ? "chord-note matched"
+              : idx === this.chordProgress && !this.chordComplete
+              ? "chord-note next"
+              : "chord-note";
+          return `<span class="${cls}">${note}</span>`;
+        })
+        .join("");
+    }
+    if (this.ui.chordWrap) {
+      this.ui.chordWrap.classList.toggle("error", this.chordErrorTimer > 0);
+      this.ui.chordWrap.classList.toggle("complete", this.chordComplete);
+    }
+    if (this.ui.chordFeedback) {
+      this.ui.chordFeedback.textContent =
+        this.chordErrorTimer > 0 || this.chordComplete ? this.chordFeedback : "";
+    }
   }
 
   resize() {
@@ -260,6 +316,10 @@ export class Game {
       height: this.height,
     });
     this.handleGateCollisions(dt);
+
+    if (this.chordErrorTimer > 0) {
+      this.chordErrorTimer = Math.max(0, this.chordErrorTimer - dt);
+    }
 
     this.timeLeft = Math.max(0, this.timeLeft - dt);
 
