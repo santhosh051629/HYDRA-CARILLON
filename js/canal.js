@@ -221,7 +221,8 @@ export class BraidedDelta {
         gate.pulse = Math.max(0, gate.pulse - dt * 1.6);
       }
       if (accumulateSilt && gate.silt < 1) {
-        const rate = 0.018 + (gate.id % 3) * 0.008;
+        const modeMult = this.mode === "hard" ? 1.45 : 1.0;
+        const rate = (0.022 + (gate.id % 3) * 0.01) * modeMult;
         const prev = gate.silt;
         gate.silt = Math.min(1, gate.silt + rate * dt);
         if (Math.floor(prev * 10) !== Math.floor(gate.silt * 10) || (prev < 0.9 && gate.silt >= 0.9)) {
@@ -325,21 +326,29 @@ export class BraidedDelta {
 
       // Gate status mini-tag below bell
       const blocked = gate.silt >= 0.9;
+      const preBlockWarn = gate.silt >= 0.78 && !blocked;
       const silted = gate.silt >= 0.55;
-      if (silted) {
+      const preSiltWarn = gate.silt >= 0.42 && !silted;
+      if (silted || preSiltWarn) {
         ctx.beginPath();
         ctx.arc(gx, gy, 21, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * gate.silt);
-        ctx.strokeStyle = blocked ? "#d97706" : "#a16207";
-        ctx.lineWidth = 4;
+        ctx.strokeStyle = blocked ? "#f59e0b" : preBlockWarn ? "#fb7185" : silted ? "#d97706" : "#facc15";
+        ctx.lineWidth = preBlockWarn ? 4.5 : 3.5;
         ctx.stroke();
       }
       ctx.font = "700 9px system-ui, sans-serif";
       if (blocked) {
         ctx.fillStyle = "#f59e0b";
         ctx.fillText("BLOCKED", gx, gy + 26);
+      } else if (preBlockWarn) {
+        ctx.fillStyle = "#fb7185";
+        ctx.fillText("⚠ LOCKING", gx, gy + 26);
       } else if (silted) {
         ctx.fillStyle = "#fbbf24";
         ctx.fillText("SILT", gx, gy + 26);
+      } else if (preSiltWarn) {
+        ctx.fillStyle = "#facc15";
+        ctx.fillText("⚠ SILTING", gx, gy + 26);
       } else {
         ctx.fillStyle =
           gateStatus === "LOCKED" ? "#f85149" : gateStatus === "ACTIVATING" ? "#f2cc60" : "#7ee787";

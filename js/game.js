@@ -359,9 +359,17 @@ export class Game {
       const warnings = [];
       if (northUnsafe) warnings.push("North");
       if (southUnsafe) warnings.push("South");
-      this.ui.safetyAlert.textContent = warnings.length
-        ? `UNSAFE SUPPLY: ${warnings.join(" & ")} chute!`
-        : "";
+      const urgentLock = this.delta.gates.find((g) => g.silt >= 0.78);
+      if (warnings.length) {
+        this.ui.safetyAlert.textContent = `UNSAFE SUPPLY: ${warnings.join(" & ")} chute!`;
+      } else if (urgentLock) {
+        this.ui.safetyAlert.textContent =
+          urgentLock.silt >= 0.9
+            ? `Lock ${urgentLock.label} (${urgentLock.note}) BLOCKED — move & strike to clear!`
+            : `Warning: Lock ${urgentLock.label} (${urgentLock.note}) locking soon!`;
+      } else {
+        this.ui.safetyAlert.textContent = "";
+      }
     }
   }
 
