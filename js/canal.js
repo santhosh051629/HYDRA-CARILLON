@@ -54,7 +54,12 @@ export class BraidedDelta {
 
     this.northFlow = 0.5;
     this.southFlow = 0.5;
+    this.supply = 1.0; // adjustable water supply (0.3 .. 1.5)
     this.recomputeFlows();
+  }
+
+  setSupply(value) {
+    this.supply = Math.max(0.3, Math.min(1.5, value));
   }
 
   cycleGate(gate) {
@@ -183,7 +188,7 @@ export class BraidedDelta {
       ctx.beginPath();
       ctx.moveTo(p0.x * width, p0.y * height);
       ctx.quadraticCurveTo(ch.cx * width, ch.cy * height, p2.x * width, p2.y * height);
-      const alpha = 0.35 + Math.min(0.65, ch.flow * 0.9);
+      const alpha = Math.min(1, (0.28 + ch.flow * 0.72) * (0.45 + this.supply * 0.55));
       ctx.strokeStyle = `rgba(14, 116, 144, ${alpha.toFixed(2)})`;
       ctx.lineWidth = ch.width;
       ctx.stroke();

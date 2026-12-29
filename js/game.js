@@ -62,6 +62,14 @@ export class Game {
 
       if (this.state === "playing") {
         this.keys.add(e.code);
+        if (e.code === "Minus" || e.code === "BracketLeft") {
+          this.adjustSupply(-0.1);
+          return;
+        }
+        if (e.code === "Equal" || e.code === "BracketRight") {
+          this.adjustSupply(0.1);
+          return;
+        }
         if (e.code === "KeyE" || e.code === "KeyF") {
           const nearby = this.getNearbyGate();
           if (nearby) {
@@ -149,6 +157,19 @@ export class Game {
     // Lose screen
     this.ui.btnLoseAgain.addEventListener("click", () => this.startNewRound());
     this.ui.btnLoseMenu.addEventListener("click", () => this.setScreen("menu"));
+
+    // Water supply controls
+    if (this.ui.supplyDown) {
+      this.ui.supplyDown.addEventListener("click", () => this.adjustSupply(-0.1));
+    }
+    if (this.ui.supplyUp) {
+      this.ui.supplyUp.addEventListener("click", () => this.adjustSupply(0.1));
+    }
+  }
+
+  adjustSupply(deltaAmount) {
+    this.delta.setSupply(this.delta.supply + deltaAmount);
+    this.syncHud();
   }
 
   setScreen(nextState) {
@@ -246,6 +267,9 @@ export class Game {
     this.ui.northEl.textContent = `${northPct}%`;
     this.ui.southEl.textContent = `${southPct}%`;
     this.ui.targetEl.textContent = `${targetN}% / ${targetS}%`;
+    if (this.ui.supplyVal) {
+      this.ui.supplyVal.textContent = `${Math.round(this.delta.supply * 100)}%`;
+    }
     this.ui.timerEl.textContent = `${Math.ceil(this.timeLeft)}s`;
     this.ui.stabilityFill.style.width = `${Math.min(100, (this.holdTime / HOLD_REQUIRED) * 100)}%`;
 
