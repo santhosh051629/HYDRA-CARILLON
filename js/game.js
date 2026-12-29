@@ -220,8 +220,8 @@ export class Game {
       this.chordList = [["C5", "E5", "G5"]];
       this.timeLeft = 999;
     } else if (mode === "hard") {
-      const options = [0.25, 0.30, 0.35, 0.65, 0.70, 0.75];
-      this.targetNorth = options[Math.floor(Math.random() * options.length)];
+      this.delta.setSupply(1.3); // higher water pressure in level 2
+      this.targetNorth = 0.5; // require balanced 50% / 50% output
       this.chordList = [
         ["C5", "E5", "G5"],
         ["D5", "F5", "A5"],
@@ -371,11 +371,13 @@ export class Game {
     }
     if (this.ui.safetyAlert) {
       const warnings = [];
-      if (northUnsafe) warnings.push("North");
-      if (southUnsafe) warnings.push("South");
+      if (northThroughput < 0.2) warnings.push("North UNDER-supplied");
+      else if (northThroughput > 0.85) warnings.push("North OVER-supplied");
+      if (southThroughput < 0.2) warnings.push("South UNDER-supplied");
+      else if (southThroughput > 0.85) warnings.push("South OVER-supplied");
       const urgentLock = this.delta.gates.find((g) => g.silt >= 0.78);
       if (warnings.length) {
-        this.ui.safetyAlert.textContent = `UNSAFE SUPPLY: ${warnings.join(" & ")} chute!`;
+        this.ui.safetyAlert.textContent = `WARNING: ${warnings.join(" & ")}!`;
       } else if (urgentLock) {
         this.ui.safetyAlert.textContent =
           urgentLock.silt >= 0.9
