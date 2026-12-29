@@ -24,7 +24,9 @@ export class Game {
     this.holdTime = 0;
     this.targetNorth = 0.7;
 
-    this.chordSequence = ["C5", "E5", "G5"];
+    this.chordList = [["C5", "E5", "G5"]];
+    this.chordIndex = 0;
+    this.chordSequence = this.chordList[0];
     this.chordProgress = 0;
     this.chordComplete = false;
     this.chordFeedback = "";
@@ -215,18 +217,16 @@ export class Game {
 
     if (this.isTutorial) {
       this.targetNorth = 0.6;
-      this.chordSequence = ["C5", "E5", "G5"];
+      this.chordList = [["C5", "E5", "G5"]];
       this.timeLeft = 999;
     } else if (mode === "hard") {
       const options = [0.25, 0.30, 0.35, 0.65, 0.70, 0.75];
       this.targetNorth = options[Math.floor(Math.random() * options.length)];
-      const hardChords = [
-        ["C5", "E5", "G5", "B5"],
-        ["D5", "F5", "A5", "G5"],
-        ["C5", "F5", "A5", "B5"],
+      this.chordList = [
+        ["C5", "E5", "G5"],
+        ["D5", "F5", "A5"],
       ];
-      this.chordSequence = hardChords[Math.floor(Math.random() * hardChords.length)];
-      this.timeLeft = 40;
+      this.timeLeft = 50;
     } else {
       const options = [0.25, 0.30, 0.35, 0.40, 0.60, 0.65, 0.70, 0.75];
       this.targetNorth = options[Math.floor(Math.random() * options.length)];
@@ -236,9 +236,11 @@ export class Game {
         ["C5", "D5", "E5"],
         ["E5", "G5", "A5"],
       ];
-      this.chordSequence = chords[Math.floor(Math.random() * chords.length)];
+      this.chordList = [chords[Math.floor(Math.random() * chords.length)]];
       this.timeLeft = ROUND_TIME;
     }
+    this.chordIndex = 0;
+    this.chordSequence = this.chordList[0];
     this.chordProgress = 0;
     this.chordComplete = false;
     this.chordFeedback = "";
@@ -270,15 +272,22 @@ export class Game {
         this.chordProgress += 1;
         this.chordErrorTimer = 0;
         if (this.chordProgress >= this.chordSequence.length) {
-          this.chordComplete = true;
-          this.chordFeedback = "Chord Matched! Gates OPEN — steer flow!";
+          if (this.chordIndex < this.chordList.length - 1) {
+            this.chordIndex += 1;
+            this.chordSequence = this.chordList[this.chordIndex];
+            this.chordProgress = 0;
+            this.chordFeedback = `Chord ${this.chordIndex}/${this.chordList.length} matched! Next chord ready.`;
+          } else {
+            this.chordComplete = true;
+            this.chordFeedback = "All chords matched! Gates OPEN — steer flow!";
+          }
         } else {
-          this.chordFeedback = "Activating gates...";
+          this.chordFeedback = `Good (${gate.note})! Next: ${this.chordSequence[this.chordProgress]}`;
         }
       } else {
         this.chordProgress = 0;
         this.chordErrorTimer = 1.4;
-        this.chordFeedback = `Wrong note (${gate.note})! Gates LOCKED — reset.`;
+        this.chordFeedback = `Wrong note (${gate.note})! Chord ${this.chordIndex + 1} reset.`;
       }
       this.syncHud();
       return;
@@ -334,9 +343,14 @@ export class Game {
       this.ui.chordWrap.classList.toggle("error", this.chordErrorTimer > 0);
       this.ui.chordWrap.classList.toggle("complete", this.chordComplete);
     }
+    if (this.ui.chordLabel) {
+      this.ui.chordLabel.textContent =
+        this.chordList.length > 1
+          ? `Required Chord (${this.chordIndex + 1}/${this.chordList.length}):`
+          : "Required Chord:";
+    }
     if (this.ui.chordFeedback) {
-      this.ui.chordFeedback.textContent =
-        this.chordErrorTimer > 0 || this.chordComplete ? this.chordFeedback : "";
+      this.ui.chordFeedback.textContent = this.chordFeedback;
     }
 
     // Separate supply meters per chute (throughput = supply * split)

@@ -17,6 +17,7 @@ const ui = {
   stabilityLabel: document.getElementById("stability-label"),
   stabilityFill: document.getElementById("stability-fill"),
   chordWrap: document.getElementById("chord-wrap"),
+  chordLabel: document.getElementById("chord-label"),
   chordNotes: document.getElementById("chord-notes"),
   chordFeedback: document.getElementById("chord-feedback"),
   meterNorthCard: document.getElementById("meter-north-card"),
