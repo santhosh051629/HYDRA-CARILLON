@@ -1,6 +1,7 @@
 import { BraidedDelta } from "./canal.js";
 import { WaterflowSystem } from "./water.js";
 import { CarillonAudio } from "./audio.js";
+import { Player } from "./player.js";
 
 const ROUND_TIME = 45;
 const HOLD_REQUIRED = 2.5;
@@ -21,6 +22,9 @@ export class Game {
 
     this.timeLeft = ROUND_TIME;
     this.holdTime = 0;
+    this.player.x = this.width * 0.12;
+    this.player.y = this.height * 0.5;
+    this.gateCooldowns.clear();
     this.targetNorth = 0.7;
 
     this.lastTime = 0;
@@ -30,6 +34,10 @@ export class Game {
     this.delta = new BraidedDelta();
     this.water = new WaterflowSystem(this.delta, 280);
     this.audio = new CarillonAudio();
+    this.player = new Player(0, 0);
+    this.keys = new Set();
+    this.pointer = { active: false, x: 0, y: 0 };
+    this.gateCooldowns = new Map();
     this.rafId = null;
 
     this.bindEvents();
@@ -50,11 +58,16 @@ export class Game {
       }
 
       if (this.state === "playing") {
+        this.keys.add(e.code);
         const num = parseInt(e.key, 10);
         if (num >= 1 && num <= this.delta.gates.length) {
           this.triggerGate(this.delta.gates[num - 1]);
         }
       }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      this.keys.delete(e.code);
     });
 
     this.canvas.addEventListener("pointerdown", (e) => {
@@ -64,15 +77,35 @@ export class Game {
       const px = e.clientX - rect.left;
       const py = e.clientY - rect.top;
 
+      let clickedGate = false;
       for (const gate of this.delta.gates) {
         const n = this.delta.nodes[gate.node];
         const gx = n.x * this.width;
         const gy = n.y * this.height;
         if (Math.hypot(px - gx, py - gy) <= 26) {
           this.triggerGate(gate);
+          clickedGate = true;
           break;
         }
       }
+
+      if (!clickedGate) {
+        this.pointer.active = true;
+        this.pointer.x = px;
+        this.pointer.y = py;
+      }
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (this.state === "playing" && this.pointer.active) {
+        const rect = this.canvas.getBoundingClientRect();
+        this.pointer.x = e.clientX - rect.left;
+        this.pointer.y = e.clientY - rect.top;
+      }
+    });
+
+    window.addEventListener("pointerup", () => {
+      this.pointer.active = false;
     });
 
     // Main Menu buttons
@@ -139,6 +172,9 @@ export class Game {
     this.targetNorth = options[Math.floor(Math.random() * options.length)];
     this.timeLeft = ROUND_TIME;
     this.holdTime = 0;
+    this.player.x = this.width * 0.12;
+    this.player.y = this.height * 0.5;
+    this.gateCooldowns.clear();
 
     this.syncHud();
     this.setScreen("playing");
@@ -172,6 +208,7 @@ export class Game {
     this.canvas.width = Math.floor(this.width * this.dpr);
     this.canvas.height = Math.floor(this.height * this.dpr);
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.player.clampToBounds({ width: this.width, height: this.height });
   }
 
   start() {
@@ -211,6 +248,11 @@ export class Game {
   updatePlaying(dt) {
     this.delta.update(dt);
     this.water.update(dt);
+    this.player.update(dt, this.keys, this.pointer, {
+      width: this.width,
+      height: this.height,
+    });
+    this.handleGateCollisions(dt);
 
     this.timeLeft = Math.max(0, this.timeLeft - dt);
 
@@ -235,9 +277,41 @@ export class Game {
     this.syncHud();
   }
 
+  handleGateCollisions(dt) {
+    const gateRadius = 17;
+    for (const gate of this.delta.gates) {
+      const cd = Math.max(0, (this.gateCooldowns.get(gate.id) || 0) - dt);
+      this.gateCooldowns.set(gate.id, cd);
+
+      const n = this.delta.nodes[gate.node];
+      const gx = n.x * this.width;
+      const gy = n.y * this.height;
+      const dx = this.player.x - gx;
+      const dy = this.player.y - gy;
+      const dist = Math.hypot(dx, dy);
+      const minDist = this.player.radius + gateRadius;
+
+      if (dist < minDist && dist > 0.001) {
+        // Push player outside the bell housing
+        const overlap = minDist - dist;
+        this.player.x += (dx / dist) * overlap;
+        this.player.y += (dy / dist) * overlap;
+        this.player.clampToBounds({ width: this.width, height: this.height });
+
+        if (cd === 0) {
+          this.triggerGate(gate);
+          this.gateCooldowns.set(gate.id, 0.45);
+        }
+      }
+    }
+  }
+
   draw() {
     this.ctx.clearRect(0, 0, this.width, this.height);
     this.delta.draw(this.ctx, this.width, this.height);
     this.water.draw(this.ctx, this.width, this.height);
+    if (this.state === "playing" || this.state === "paused") {
+      this.player.draw(this.ctx);
+    }
   }
 }
