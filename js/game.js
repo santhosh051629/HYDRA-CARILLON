@@ -33,6 +33,8 @@ export class Game {
     this.chordErrorTimer = 0;
 
     this.isTutorial = false;
+    this.mode = "normal";
+    this.score = 0;
     this.tutorialStep = 0; // 0: strike bell, 1: match chord, 2: steer open gate & balance water
 
     this.lastTime = 0;
@@ -203,7 +205,9 @@ export class Game {
   }
 
   startNewRound(mode = "normal") {
+    this.mode = mode;
     this.isTutorial = mode === "tutorial";
+    this.score = 0;
     this.delta.configure(mode === "hard" ? "hard" : "normal");
     this.water = new WaterflowSystem(this.delta, mode === "hard" ? 360 : 280);
     this.tutorialStep = 0;
@@ -269,6 +273,7 @@ export class Game {
     if (this.state === "playing" && !this.chordComplete) {
       const expected = this.chordSequence[this.chordProgress];
       if (gate.note === expected) {
+        this.score += 100;
         this.chordProgress += 1;
         this.chordErrorTimer = 0;
         if (this.chordProgress >= this.chordSequence.length) {
@@ -311,6 +316,18 @@ export class Game {
       this.ui.supplyVal.textContent = `${Math.round(this.delta.supply * 100)}%`;
     }
     this.ui.timerEl.textContent = this.isTutorial ? "Calm" : `${Math.ceil(this.timeLeft)}s`;
+    if (this.ui.levelLabel) {
+      this.ui.levelLabel.textContent =
+        this.mode === "tutorial" ? "Tutorial" : this.mode === "hard" ? "2 (Hard)" : "1";
+    }
+    if (this.ui.scoreEl) {
+      this.ui.scoreEl.textContent = String(this.score);
+    }
+    if (this.ui.gateStatusPill) {
+      const gs = this.getGateStatus();
+      this.ui.gateStatusPill.textContent = `GATES: ${gs}`;
+      this.ui.gateStatusPill.className = `status-pill ${gs.toLowerCase()}`;
+    }
     if (this.ui.guideBanner) {
       this.ui.guideBanner.classList.toggle("hidden", !this.isTutorial || this.state !== "playing");
       if (this.isTutorial) {

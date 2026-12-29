@@ -24,6 +24,8 @@
         </div>
       </div>
       <div class="hud-group">
+        <div class="hud-item">Level: <span id="level-label">1</span></div>
+        <div class="hud-item">Score: <span id="score">0</span></div>
         <div class="hud-item">Time: <span id="timer">45s</span></div>
         <div class="hud-item">FPS: <span id="fps">60</span></div>
         <button id="hud-pause-btn" class="hud-btn" type="button">Pause</button>
@@ -33,7 +35,10 @@
     <!-- Stability & Chord Progress Bar (during Playing) -->
     <div id="stability-wrap" class="hidden">
       <div id="chord-wrap">
-        <div id="chord-label">Required Chord:</div>
+        <div class="chord-top-row">
+          <div id="chord-label">Required Chord:</div>
+          <span id="gate-status-pill" class="status-pill locked">GATES: LOCKED</span>
+        </div>
         <div id="chord-notes"></div>
         <div id="chord-feedback" aria-live="polite"></div>
       </div>

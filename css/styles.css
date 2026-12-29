@@ -126,6 +126,48 @@ body {
   background: rgba(18, 48, 26, 0.82);
 }
 
+.chord-top-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-pill {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.status-pill.locked {
+  color: #ff7b72;
+  background: rgba(248, 81, 73, 0.2);
+  border-color: rgba(248, 81, 73, 0.6);
+}
+
+.status-pill.activating {
+  color: #f2cc60;
+  background: rgba(242, 204, 96, 0.2);
+  border-color: rgba(242, 204, 96, 0.7);
+  animation: pulseGlow 1s ease-in-out infinite alternate;
+}
+
+.status-pill.open {
+  color: #7ee787;
+  background: rgba(63, 185, 80, 0.22);
+  border-color: rgba(63, 185, 80, 0.75);
+  box-shadow: 0 0 10px rgba(63, 185, 80, 0.45);
+}
+
+@keyframes pulseGlow {
+  from { opacity: 0.75; }
+  to { opacity: 1; }
+}
+
 #chord-label {
   font-size: 0.72rem;
   text-transform: uppercase;
