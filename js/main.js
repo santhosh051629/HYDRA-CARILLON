@@ -14,6 +14,7 @@ const ui = {
   hudPauseBtn: document.getElementById("hud-pause-btn"),
 
   stabilityWrap: document.getElementById("stability-wrap"),
+  stabilityLabel: document.getElementById("stability-label"),
   stabilityFill: document.getElementById("stability-fill"),
   chordWrap: document.getElementById("chord-wrap"),
   chordNotes: document.getElementById("chord-notes"),

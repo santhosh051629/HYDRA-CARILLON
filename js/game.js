@@ -410,16 +410,38 @@ export class Game {
       this.timeLeft = Math.max(0, this.timeLeft - dt);
     }
 
+    const northThroughput = this.delta.supply * this.delta.northFlow;
+    const southThroughput = this.delta.supply * this.delta.southFlow;
+    const bothSafe =
+      northThroughput >= 0.2 &&
+      northThroughput <= 0.85 &&
+      southThroughput >= 0.2 &&
+      southThroughput <= 0.85;
     const diff = Math.abs(this.delta.northFlow - this.targetNorth);
-    if (diff <= TOLERANCE) {
+
+    if (this.chordComplete && bothSafe && diff <= TOLERANCE) {
       this.holdTime += dt;
       if (this.holdTime >= HOLD_REQUIRED) {
-        this.ui.winStats.textContent = `Stabilized with ${Math.ceil(this.timeLeft)}s remaining!`;
+        this.ui.winStats.textContent = this.isTutorial
+          ? "Guided Tutorial Complete! Chord matched, gates open, and both chutes safe."
+          : `Stabilized with ${Math.ceil(this.timeLeft)}s remaining!`;
         this.setScreen("win");
         return;
       }
     } else {
       this.holdTime = Math.max(0, this.holdTime - dt * 0.8);
+    }
+
+    if (this.ui.stabilityLabel) {
+      if (!this.chordComplete) {
+        this.ui.stabilityLabel.textContent = "Play target chord to open gates...";
+      } else if (!bothSafe) {
+        this.ui.stabilityLabel.textContent = "Balance Supply so both chutes are safe (20%–85%)!";
+      } else if (diff > TOLERANCE) {
+        this.ui.stabilityLabel.textContent = "Steer open gates to match the target split...";
+      } else {
+        this.ui.stabilityLabel.textContent = "Stabilizing Flow... Hold steady!";
+      }
     }
 
     if (this.timeLeft <= 0) {
