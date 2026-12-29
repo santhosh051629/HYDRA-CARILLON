@@ -2,11 +2,40 @@ import { Game } from "./game.js";
 
 const canvas = document.getElementById("gameCanvas");
 const ui = {
+  hud: document.getElementById("hud"),
   northEl: document.getElementById("north-flow"),
   southEl: document.getElementById("south-flow"),
+  targetEl: document.getElementById("target-flow"),
+  timerEl: document.getElementById("timer"),
   fpsEl: document.getElementById("fps"),
-  overlay: document.getElementById("overlay"),
-  restartBtn: document.getElementById("restart-btn"),
+  hudPauseBtn: document.getElementById("hud-pause-btn"),
+
+  stabilityWrap: document.getElementById("stability-wrap"),
+  stabilityFill: document.getElementById("stability-fill"),
+  controlsHint: document.getElementById("controls-hint"),
+
+  screenMenu: document.getElementById("screen-menu"),
+  screenControls: document.getElementById("screen-controls"),
+  screenPause: document.getElementById("screen-pause"),
+  screenWin: document.getElementById("screen-win"),
+  screenLose: document.getElementById("screen-lose"),
+
+  btnPlay: document.getElementById("btn-play"),
+  btnControls: document.getElementById("btn-controls"),
+  btnControlsBack: document.getElementById("btn-controls-back"),
+
+  btnResume: document.getElementById("btn-resume"),
+  btnPauseRestart: document.getElementById("btn-pause-restart"),
+  btnPauseControls: document.getElementById("btn-pause-controls"),
+  btnPauseMenu: document.getElementById("btn-pause-menu"),
+
+  winStats: document.getElementById("win-stats"),
+  btnWinAgain: document.getElementById("btn-win-again"),
+  btnWinMenu: document.getElementById("btn-win-menu"),
+
+  loseStats: document.getElementById("lose-stats"),
+  btnLoseAgain: document.getElementById("btn-lose-again"),
+  btnLoseMenu: document.getElementById("btn-lose-menu"),
 };
 
 const game = new Game(canvas, ui);

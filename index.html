@@ -10,19 +10,85 @@
   <div id="game-container">
     <canvas id="gameCanvas"></canvas>
 
-    <div id="hud">
-      <div class="hud-item">North Chute: <span id="north-flow">50%</span></div>
-      <div class="hud-item">South Chute: <span id="south-flow">50%</span></div>
-      <div class="hud-item">FPS: <span id="fps">60</span></div>
+    <!-- Playing HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-group">
+        <div class="hud-item">North: <span id="north-flow">50%</span></div>
+        <div class="hud-item">South: <span id="south-flow">50%</span></div>
+        <div class="hud-item target">Target: <span id="target-flow">70% / 30%</span></div>
+      </div>
+      <div class="hud-group">
+        <div class="hud-item">Time: <span id="timer">45s</span></div>
+        <div class="hud-item">FPS: <span id="fps">60</span></div>
+        <button id="hud-pause-btn" class="hud-btn" type="button">Pause</button>
+      </div>
     </div>
 
-    <div id="overlay" class="hidden">
-      <h1 id="overlay-title">Paused</h1>
-      <p id="overlay-subtitle">Press Space to Resume</p>
-      <button id="restart-btn" type="button">Reset Gates</button>
+    <!-- Stability Progress Bar (during Playing) -->
+    <div id="stability-wrap" class="hidden">
+      <div id="stability-label">Stabilizing Flow...</div>
+      <div id="stability-track">
+        <div id="stability-fill"></div>
+      </div>
     </div>
 
-    <div id="controls-hint">
+    <!-- Main Menu Screen -->
+    <div id="screen-menu" class="screen">
+      <h1>Hydra Carillon</h1>
+      <p class="subtitle">Steer the braided delta with acoustic bell gates</p>
+      <div class="btn-group">
+        <button id="btn-play" class="btn primary" type="button">Play</button>
+        <button id="btn-controls" class="btn" type="button">Controls</button>
+      </div>
+    </div>
+
+    <!-- Controls Screen -->
+    <div id="screen-controls" class="screen hidden">
+      <h2>Controls</h2>
+      <ul class="controls-list">
+        <li><strong>Click / Tap Bell (1–5):</strong> Chime gate &amp; steer flow (Balanced ● / North ▲ / South ▼)</li>
+        <li><strong>Keys 1–5:</strong> Trigger corresponding acoustic bell gate</li>
+        <li><strong>Space / Pause Button:</strong> Pause or resume the game</li>
+        <li><strong>Goal:</strong> Match the target North / South chute split and hold for 2.5s before time runs out</li>
+      </ul>
+      <div class="btn-group">
+        <button id="btn-controls-back" class="btn primary" type="button">Back</button>
+      </div>
+    </div>
+
+    <!-- Pause Screen -->
+    <div id="screen-pause" class="screen hidden">
+      <h2>Paused</h2>
+      <p class="subtitle">Take a breath — the delta awaits</p>
+      <div class="btn-group">
+        <button id="btn-resume" class="btn primary" type="button">Resume</button>
+        <button id="btn-pause-restart" class="btn" type="button">Restart</button>
+        <button id="btn-pause-controls" class="btn" type="button">Controls</button>
+        <button id="btn-pause-menu" class="btn" type="button">Main Menu</button>
+      </div>
+    </div>
+
+    <!-- Win Screen -->
+    <div id="screen-win" class="screen hidden">
+      <h2 class="win-title">Harmonic Flow Achieved!</h2>
+      <p id="win-stats" class="subtitle">Time remaining: 0s</p>
+      <div class="btn-group">
+        <button id="btn-win-again" class="btn primary" type="button">Play Again</button>
+        <button id="btn-win-menu" class="btn" type="button">Main Menu</button>
+      </div>
+    </div>
+
+    <!-- Lose Screen -->
+    <div id="screen-lose" class="screen hidden">
+      <h2 class="lose-title">Delta Overflowed</h2>
+      <p id="lose-stats" class="subtitle">Time ran out before the flow stabilized.</p>
+      <div class="btn-group">
+        <button id="btn-lose-again" class="btn primary" type="button">Try Again</button>
+        <button id="btn-lose-menu" class="btn" type="button">Main Menu</button>
+      </div>
+    </div>
+
+    <div id="controls-hint" class="hidden">
       Click/Tap Bells or Press 1&ndash;5 to Chime &amp; Steer Flow &bull; Pause: Space
     </div>
   </div>

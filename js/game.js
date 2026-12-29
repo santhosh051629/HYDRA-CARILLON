@@ -2,6 +2,10 @@ import { BraidedDelta } from "./canal.js";
 import { WaterflowSystem } from "./water.js";
 import { CarillonAudio } from "./audio.js";
 
+const ROUND_TIME = 45;
+const HOLD_REQUIRED = 2.5;
+const TOLERANCE = 0.05;
+
 export class Game {
   constructor(canvas, ui) {
     this.canvas = canvas;
@@ -12,7 +16,13 @@ export class Game {
     this.height = 0;
     this.dpr = 1;
 
-    this.isPaused = false;
+    this.state = "menu"; // menu | controls | playing | paused | win | lose
+    this.returnScreen = "menu";
+
+    this.timeLeft = ROUND_TIME;
+    this.holdTime = 0;
+    this.targetNorth = 0.7;
+
     this.lastTime = 0;
     this.fpsAccumulator = 0;
     this.fpsFrames = 0;
@@ -24,24 +34,32 @@ export class Game {
 
     this.bindEvents();
     this.resize();
-    this.syncHud();
+    this.setScreen("menu");
   }
 
   bindEvents() {
     window.addEventListener("keydown", (e) => {
       if (e.code === "Space") {
         e.preventDefault();
-        this.togglePause();
+        if (this.state === "playing") {
+          this.setScreen("paused");
+        } else if (this.state === "paused") {
+          this.setScreen("playing");
+        }
         return;
       }
-      const num = parseInt(e.key, 10);
-      if (num >= 1 && num <= this.delta.gates.length) {
-        const gate = this.delta.gates[num - 1];
-        this.triggerGate(gate);
+
+      if (this.state === "playing") {
+        const num = parseInt(e.key, 10);
+        if (num >= 1 && num <= this.delta.gates.length) {
+          this.triggerGate(this.delta.gates[num - 1]);
+        }
       }
     });
 
     this.canvas.addEventListener("pointerdown", (e) => {
+      if (this.state !== "playing") return;
+
       const rect = this.canvas.getBoundingClientRect();
       const px = e.clientX - rect.left;
       const py = e.clientY - rect.top;
@@ -57,12 +75,73 @@ export class Game {
       }
     });
 
-    this.ui.restartBtn.addEventListener("click", () => {
-      this.reset();
-      if (this.isPaused) {
-        this.togglePause();
-      }
+    // Main Menu buttons
+    this.ui.btnPlay.addEventListener("click", () => this.startNewRound());
+    this.ui.btnControls.addEventListener("click", () => {
+      this.returnScreen = "menu";
+      this.setScreen("controls");
     });
+
+    // Controls screen
+    this.ui.btnControlsBack.addEventListener("click", () => {
+      this.setScreen(this.returnScreen);
+    });
+
+    // Pause screen & HUD pause
+    this.ui.hudPauseBtn.addEventListener("click", () => {
+      if (this.state === "playing") this.setScreen("paused");
+    });
+    this.ui.btnResume.addEventListener("click", () => this.setScreen("playing"));
+    this.ui.btnPauseRestart.addEventListener("click", () => this.startNewRound());
+    this.ui.btnPauseControls.addEventListener("click", () => {
+      this.returnScreen = "paused";
+      this.setScreen("controls");
+    });
+    this.ui.btnPauseMenu.addEventListener("click", () => this.setScreen("menu"));
+
+    // Win screen
+    this.ui.btnWinAgain.addEventListener("click", () => this.startNewRound());
+    this.ui.btnWinMenu.addEventListener("click", () => this.setScreen("menu"));
+
+    // Lose screen
+    this.ui.btnLoseAgain.addEventListener("click", () => this.startNewRound());
+    this.ui.btnLoseMenu.addEventListener("click", () => this.setScreen("menu"));
+  }
+
+  setScreen(nextState) {
+    this.state = nextState;
+
+    this.ui.screenMenu.classList.toggle("hidden", nextState !== "menu");
+    this.ui.screenControls.classList.toggle("hidden", nextState !== "controls");
+    this.ui.screenPause.classList.toggle("hidden", nextState !== "paused");
+    this.ui.screenWin.classList.toggle("hidden", nextState !== "win");
+    this.ui.screenLose.classList.toggle("hidden", nextState !== "lose");
+
+    const showHud = nextState === "playing" || nextState === "paused";
+    this.ui.hud.classList.toggle("hidden", !showHud);
+    this.ui.stabilityWrap.classList.toggle("hidden", nextState !== "playing");
+    this.ui.controlsHint.classList.toggle("hidden", nextState !== "playing");
+
+    if (nextState === "playing") {
+      this.lastTime = performance.now();
+    }
+  }
+
+  startNewRound() {
+    for (const gate of this.delta.gates) {
+      gate.state = 0;
+      gate.pulse = 0;
+    }
+    this.delta.recomputeFlows();
+
+    // Pick a reachable target split (e.g., 25%..75% in 5% steps, avoiding 50%)
+    const options = [0.25, 0.30, 0.35, 0.40, 0.60, 0.65, 0.70, 0.75];
+    this.targetNorth = options[Math.floor(Math.random() * options.length)];
+    this.timeLeft = ROUND_TIME;
+    this.holdTime = 0;
+
+    this.syncHud();
+    this.setScreen("playing");
   }
 
   triggerGate(gate) {
@@ -72,8 +151,16 @@ export class Game {
   }
 
   syncHud() {
-    this.ui.northEl.textContent = `${Math.round(this.delta.northFlow * 100)}%`;
-    this.ui.southEl.textContent = `${Math.round(this.delta.southFlow * 100)}%`;
+    const northPct = Math.round(this.delta.northFlow * 100);
+    const southPct = Math.round(this.delta.southFlow * 100);
+    const targetN = Math.round(this.targetNorth * 100);
+    const targetS = 100 - targetN;
+
+    this.ui.northEl.textContent = `${northPct}%`;
+    this.ui.southEl.textContent = `${southPct}%`;
+    this.ui.targetEl.textContent = `${targetN}% / ${targetS}%`;
+    this.ui.timerEl.textContent = `${Math.ceil(this.timeLeft)}s`;
+    this.ui.stabilityFill.style.width = `${Math.min(100, (this.holdTime / HOLD_REQUIRED) * 100)}%`;
   }
 
   resize() {
@@ -87,23 +174,6 @@ export class Game {
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
   }
 
-  reset() {
-    for (const gate of this.delta.gates) {
-      gate.state = 0;
-      gate.pulse = 0;
-    }
-    this.delta.recomputeFlows();
-    this.syncHud();
-  }
-
-  togglePause() {
-    this.isPaused = !this.isPaused;
-    this.ui.overlay.classList.toggle("hidden", !this.isPaused);
-    if (!this.isPaused) {
-      this.lastTime = performance.now();
-    }
-  }
-
   start() {
     this.lastTime = performance.now();
     const loop = (now) => {
@@ -113,11 +183,15 @@ export class Game {
 
       this.updateFps(rawDt);
 
-      if (!this.isPaused) {
-        this.update(dt);
+      if (this.state === "playing") {
+        this.updatePlaying(dt);
+      } else if (this.state === "menu" || this.state === "controls") {
+        // Keep ambient waterflow moving behind menus
+        this.delta.update(dt);
+        this.water.update(dt);
       }
-      this.draw();
 
+      this.draw();
       this.rafId = requestAnimationFrame(loop);
     };
     this.rafId = requestAnimationFrame(loop);
@@ -134,9 +208,31 @@ export class Game {
     }
   }
 
-  update(dt) {
+  updatePlaying(dt) {
     this.delta.update(dt);
     this.water.update(dt);
+
+    this.timeLeft = Math.max(0, this.timeLeft - dt);
+
+    const diff = Math.abs(this.delta.northFlow - this.targetNorth);
+    if (diff <= TOLERANCE) {
+      this.holdTime += dt;
+      if (this.holdTime >= HOLD_REQUIRED) {
+        this.ui.winStats.textContent = `Stabilized with ${Math.ceil(this.timeLeft)}s remaining!`;
+        this.setScreen("win");
+        return;
+      }
+    } else {
+      this.holdTime = Math.max(0, this.holdTime - dt * 0.8);
+    }
+
+    if (this.timeLeft <= 0) {
+      this.ui.loseStats.textContent = `Target was ${Math.round(this.targetNorth * 100)}% / ${Math.round((1 - this.targetNorth) * 100)}%.`;
+      this.setScreen("lose");
+      return;
+    }
+
+    this.syncHud();
   }
 
   draw() {
