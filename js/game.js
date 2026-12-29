@@ -156,7 +156,7 @@ export class Game {
       if (this.state === "playing") this.setScreen("paused");
     });
     this.ui.btnResume.addEventListener("click", () => this.setScreen("playing"));
-    this.ui.btnPauseRestart.addEventListener("click", () => this.startNewRound());
+    this.ui.btnPauseRestart.addEventListener("click", () => this.startNewRound(this.mode));
     this.ui.btnPauseControls.addEventListener("click", () => {
       this.returnScreen = "paused";
       this.setScreen("controls");
@@ -164,11 +164,11 @@ export class Game {
     this.ui.btnPauseMenu.addEventListener("click", () => this.setScreen("menu"));
 
     // Win screen
-    this.ui.btnWinAgain.addEventListener("click", () => this.startNewRound());
+    this.ui.btnWinAgain.addEventListener("click", () => this.startNewRound(this.mode));
     this.ui.btnWinMenu.addEventListener("click", () => this.setScreen("menu"));
 
     // Lose screen
-    this.ui.btnLoseAgain.addEventListener("click", () => this.startNewRound());
+    this.ui.btnLoseAgain.addEventListener("click", () => this.startNewRound(this.mode));
     this.ui.btnLoseMenu.addEventListener("click", () => this.setScreen("menu"));
 
     // Water supply controls
@@ -208,6 +208,11 @@ export class Game {
     this.mode = mode;
     this.isTutorial = mode === "tutorial";
     this.score = 0;
+    this.keys.clear();
+    this.pointer.active = false;
+    this.gateCooldowns.clear();
+    this.player.x = this.width * 0.12;
+    this.player.y = this.height * 0.5;
     this.delta.configure(mode === "hard" ? "hard" : "normal");
     this.water = new WaterflowSystem(this.delta, mode === "hard" ? 360 : 280);
     this.tutorialStep = 0;
