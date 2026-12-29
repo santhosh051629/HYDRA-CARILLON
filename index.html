@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canvas Starter — Orb Collector</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="hud">
+      <div class="hud-item">Score: <span id="score">0</span></div>
+      <div class="hud-item">FPS: <span id="fps">60</span></div>
+    </div>
+
+    <div id="overlay" class="hidden">
+      <h1 id="overlay-title">Paused</h1>
+      <p id="overlay-subtitle">Press Space or Click to Resume</p>
+      <button id="restart-btn" type="button">Restart</button>
+    </div>
+
+    <div id="controls-hint">
+      Move: WASD / Arrow Keys / Mouse / Touch &bull; Pause: Space
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
