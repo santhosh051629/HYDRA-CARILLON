@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Canvas Starter — Orb Collector</title>
+  <title>Hydra Carillon — Braided Delta &amp; Acoustic Gates</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -11,18 +11,19 @@
     <canvas id="gameCanvas"></canvas>
 
     <div id="hud">
-      <div class="hud-item">Score: <span id="score">0</span></div>
+      <div class="hud-item">North Chute: <span id="north-flow">50%</span></div>
+      <div class="hud-item">South Chute: <span id="south-flow">50%</span></div>
       <div class="hud-item">FPS: <span id="fps">60</span></div>
     </div>
 
     <div id="overlay" class="hidden">
       <h1 id="overlay-title">Paused</h1>
-      <p id="overlay-subtitle">Press Space or Click to Resume</p>
-      <button id="restart-btn" type="button">Restart</button>
+      <p id="overlay-subtitle">Press Space to Resume</p>
+      <button id="restart-btn" type="button">Reset Gates</button>
     </div>
 
     <div id="controls-hint">
-      Move: WASD / Arrow Keys / Mouse / Touch &bull; Pause: Space
+      Click/Tap Bells or Press 1&ndash;5 to Chime &amp; Steer Flow &bull; Pause: Space
     </div>
   </div>
 
