@@ -203,6 +203,7 @@ export class Game {
     for (const gate of this.delta.gates) {
       gate.state = 0;
       gate.pulse = 0;
+      gate.silt = 0;
     }
     this.delta.setSupply(1.0);
     this.delta.recomputeFlows();
@@ -245,6 +246,8 @@ export class Game {
   triggerGate(gate) {
     this.audio.playBell(gate.freq);
     gate.pulse = 1.0;
+    gate.silt = 0; // Striking a bell clears silt from the floodgate lock
+    this.delta.recomputeFlows();
 
     if (this.state === "playing" && !this.chordComplete) {
       const expected = this.chordSequence[this.chordProgress];
@@ -394,7 +397,7 @@ export class Game {
   }
 
   updatePlaying(dt) {
-    this.delta.update(dt);
+    this.delta.update(dt, !this.isTutorial);
     this.water.update(dt);
     this.player.update(dt, this.keys, this.pointer, {
       width: this.width,

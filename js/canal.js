@@ -45,11 +45,11 @@ export class BraidedDelta {
     // Bell array acoustic gates at key junctions
     // state: -1 (steer North), 0 (balanced), +1 (steer South)
     this.gates = [
-      { id: 1, label: "1", note: "C5", node: "j1", state: 0, freq: BELL_FREQUENCIES[0], pulse: 0 },
-      { id: 2, label: "2", note: "D5", node: "n1", state: 0, freq: BELL_FREQUENCIES[1], pulse: 0 },
-      { id: 3, label: "3", note: "E5", node: "m1", state: 0, freq: BELL_FREQUENCIES[2], pulse: 0 },
-      { id: 4, label: "4", note: "G5", node: "s1", state: 0, freq: BELL_FREQUENCIES[3], pulse: 0 },
-      { id: 5, label: "5", note: "A5", node: "m2", state: 0, freq: BELL_FREQUENCIES[4], pulse: 0 },
+      { id: 1, label: "1", note: "C5", node: "j1", state: 0, freq: BELL_FREQUENCIES[0], pulse: 0, silt: 0 },
+      { id: 2, label: "2", note: "D5", node: "n1", state: 0, freq: BELL_FREQUENCIES[1], pulse: 0, silt: 0 },
+      { id: 3, label: "3", note: "E5", node: "m1", state: 0, freq: BELL_FREQUENCIES[2], pulse: 0, silt: 0 },
+      { id: 4, label: "4", note: "G5", node: "s1", state: 0, freq: BELL_FREQUENCIES[3], pulse: 0, silt: 0 },
+      { id: 5, label: "5", note: "A5", node: "m2", state: 0, freq: BELL_FREQUENCIES[4], pulse: 0, silt: 0 },
     ];
 
     this.northFlow = 0.5;
@@ -136,7 +136,13 @@ export class BraidedDelta {
     };
 
     for (const ch of this.channels) {
-      ch.flow = flowMap[ch.id] ?? 0.2;
+      let baseFlow = flowMap[ch.id] ?? 0.2;
+      // Reduce flow through channels connected to silted/blocked floodgate locks
+      const gateFrom = this.gates.find((gt) => gt.node === ch.from);
+      const gateTo = this.gates.find((gt) => gt.node === ch.to);
+      const maxSilt = Math.max(gateFrom ? gateFrom.silt : 0, gateTo ? gateTo.silt : 0);
+      const siltFactor = maxSilt >= 0.9 ? 0.35 : 1 - maxSilt * 0.45;
+      ch.flow = baseFlow * siltFactor;
     }
   }
 
@@ -156,11 +162,23 @@ export class BraidedDelta {
     return { x, y };
   }
 
-  update(dt) {
+  update(dt, accumulateSilt = false) {
+    let changed = false;
     for (const gate of this.gates) {
       if (gate.pulse > 0) {
         gate.pulse = Math.max(0, gate.pulse - dt * 1.6);
       }
+      if (accumulateSilt && gate.silt < 1) {
+        const rate = 0.018 + (gate.id % 3) * 0.008;
+        const prev = gate.silt;
+        gate.silt = Math.min(1, gate.silt + rate * dt);
+        if (Math.floor(prev * 10) !== Math.floor(gate.silt * 10) || (prev < 0.9 && gate.silt >= 0.9)) {
+          changed = true;
+        }
+      }
+    }
+    if (changed) {
+      this.recomputeFlows();
     }
   }
 
@@ -254,10 +272,27 @@ export class BraidedDelta {
       ctx.fillText(gateStatus !== "OPEN" ? `${gate.label}` : `${gate.label}${arrow}`, gx, gy);
 
       // Gate status mini-tag below bell
+      const blocked = gate.silt >= 0.9;
+      const silted = gate.silt >= 0.55;
+      if (silted) {
+        ctx.beginPath();
+        ctx.arc(gx, gy, 21, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * gate.silt);
+        ctx.strokeStyle = blocked ? "#d97706" : "#a16207";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
       ctx.font = "700 9px system-ui, sans-serif";
-      ctx.fillStyle =
-        gateStatus === "LOCKED" ? "#f85149" : gateStatus === "ACTIVATING" ? "#f2cc60" : "#7ee787";
-      ctx.fillText(gateStatus, gx, gy + 26);
+      if (blocked) {
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillText("BLOCKED", gx, gy + 26);
+      } else if (silted) {
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillText("SILT", gx, gy + 26);
+      } else {
+        ctx.fillStyle =
+          gateStatus === "LOCKED" ? "#f85149" : gateStatus === "ACTIVATING" ? "#f2cc60" : "#7ee787";
+        ctx.fillText(gateStatus, gx, gy + 26);
+      }
     }
 
     ctx.restore();
