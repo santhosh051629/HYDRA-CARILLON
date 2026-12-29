@@ -30,6 +30,9 @@ export class Game {
     this.chordFeedback = "";
     this.chordErrorTimer = 0;
 
+    this.isTutorial = false;
+    this.tutorialStep = 0; // 0: strike bell, 1: match chord, 2: steer open gate & balance water
+
     this.lastTime = 0;
     this.fpsAccumulator = 0;
     this.fpsFrames = 0;
@@ -127,7 +130,10 @@ export class Game {
     });
 
     // Main Menu buttons
-    this.ui.btnPlay.addEventListener("click", () => this.startNewRound());
+    this.ui.btnPlay.addEventListener("click", () => this.startNewRound(false));
+    if (this.ui.btnTutorial) {
+      this.ui.btnTutorial.addEventListener("click", () => this.startNewRound(true));
+    }
     this.ui.btnControls.addEventListener("click", () => {
       this.returnScreen = "menu";
       this.setScreen("controls");
@@ -191,29 +197,36 @@ export class Game {
     }
   }
 
-  startNewRound() {
+  startNewRound(isTutorial = false) {
+    this.isTutorial = isTutorial;
+    this.tutorialStep = 0;
     for (const gate of this.delta.gates) {
       gate.state = 0;
       gate.pulse = 0;
     }
+    this.delta.setSupply(1.0);
     this.delta.recomputeFlows();
 
-    // Pick a reachable target split (e.g., 25%..75% in 5% steps, avoiding 50%)
-    const options = [0.25, 0.30, 0.35, 0.40, 0.60, 0.65, 0.70, 0.75];
-    this.targetNorth = options[Math.floor(Math.random() * options.length)];
-    const chords = [
-      ["C5", "E5", "G5"],
-      ["D5", "G5", "A5"],
-      ["C5", "D5", "E5"],
-      ["E5", "G5", "A5"],
-    ];
-    this.chordSequence = chords[Math.floor(Math.random() * chords.length)];
+    if (isTutorial) {
+      this.targetNorth = 0.6;
+      this.chordSequence = ["C5", "E5", "G5"];
+      this.timeLeft = 999;
+    } else {
+      const options = [0.25, 0.30, 0.35, 0.40, 0.60, 0.65, 0.70, 0.75];
+      this.targetNorth = options[Math.floor(Math.random() * options.length)];
+      const chords = [
+        ["C5", "E5", "G5"],
+        ["D5", "G5", "A5"],
+        ["C5", "D5", "E5"],
+        ["E5", "G5", "A5"],
+      ];
+      this.chordSequence = chords[Math.floor(Math.random() * chords.length)];
+      this.timeLeft = ROUND_TIME;
+    }
     this.chordProgress = 0;
     this.chordComplete = false;
     this.chordFeedback = "";
     this.chordErrorTimer = 0;
-
-    this.timeLeft = ROUND_TIME;
     this.holdTime = 0;
     this.player.x = this.width * 0.12;
     this.player.y = this.height * 0.5;
@@ -270,7 +283,20 @@ export class Game {
     if (this.ui.supplyVal) {
       this.ui.supplyVal.textContent = `${Math.round(this.delta.supply * 100)}%`;
     }
-    this.ui.timerEl.textContent = `${Math.ceil(this.timeLeft)}s`;
+    this.ui.timerEl.textContent = this.isTutorial ? "Calm" : `${Math.ceil(this.timeLeft)}s`;
+    if (this.ui.guideBanner) {
+      this.ui.guideBanner.classList.toggle("hidden", !this.isTutorial || this.state !== "playing");
+      if (this.isTutorial) {
+        if (!this.chordComplete && this.chordProgress === 0) {
+          this.ui.guideBanner.textContent = "Step 1/3: Strike Bell 1 (C5) with [E] or click it.";
+        } else if (!this.chordComplete) {
+          const nextNote = this.chordSequence[this.chordProgress];
+          this.ui.guideBanner.textContent = `Step 2/3: Match the chord — next note is ${nextNote}.`;
+        } else {
+          this.ui.guideBanner.textContent = "Step 3/3: Gates OPEN! Click bells or adjust Supply (−/+) to reach 60% / 40% safely.";
+        }
+      }
+    }
     this.ui.stabilityFill.style.width = `${Math.min(100, (this.holdTime / HOLD_REQUIRED) * 100)}%`;
 
     if (this.ui.chordNotes) {
@@ -380,7 +406,9 @@ export class Game {
       this.chordErrorTimer = Math.max(0, this.chordErrorTimer - dt);
     }
 
-    this.timeLeft = Math.max(0, this.timeLeft - dt);
+    if (!this.isTutorial) {
+      this.timeLeft = Math.max(0, this.timeLeft - dt);
+    }
 
     const diff = Math.abs(this.delta.northFlow - this.targetNorth);
     if (diff <= TOLERANCE) {

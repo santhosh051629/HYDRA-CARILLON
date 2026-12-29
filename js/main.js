@@ -34,7 +34,9 @@ const ui = {
   screenLose: document.getElementById("screen-lose"),
 
   btnPlay: document.getElementById("btn-play"),
+  btnTutorial: document.getElementById("btn-tutorial"),
   btnControls: document.getElementById("btn-controls"),
+  guideBanner: document.getElementById("guide-banner"),
   btnControlsBack: document.getElementById("btn-controls-back"),
 
   btnResume: document.getElementById("btn-resume"),
