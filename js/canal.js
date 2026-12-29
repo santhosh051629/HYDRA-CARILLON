@@ -5,56 +5,102 @@ export const BELL_FREQUENCIES = [523.25, 587.33, 659.25, 783.99, 880.0];
 
 export class BraidedDelta {
   constructor() {
-    this.nodes = {
-      inlet: { x: 0.04, y: 0.5 },
-      j1: { x: 0.22, y: 0.5 },
-      n1: { x: 0.42, y: 0.26 },
-      m1: { x: 0.44, y: 0.5 },
-      s1: { x: 0.42, y: 0.74 },
-      n2: { x: 0.66, y: 0.28 },
-      m2: { x: 0.64, y: 0.52 },
-      s2: { x: 0.66, y: 0.72 },
-      chuteNorth: { x: 0.96, y: 0.30 },
-      chuteSouth: { x: 0.96, y: 0.70 },
-    };
+    this.mode = "normal";
+    this.supply = 1.0; // adjustable water supply (0.3 .. 1.5)
+    this.configure("normal");
+  }
 
-    // Each channel connects two nodes with a control point for smooth curves
-    this.channels = [
-      { id: "inlet_j1", from: "inlet", to: "j1", cx: 0.13, cy: 0.5, width: 46, flow: 1.0 },
+  configure(mode = "normal") {
+    this.mode = mode;
+    if (mode === "hard") {
+      this.nodes = {
+        inlet: { x: 0.04, y: 0.5 },
+        j1: { x: 0.19, y: 0.5 },
+        n1: { x: 0.36, y: 0.22 },
+        m1: { x: 0.38, y: 0.5 },
+        s1: { x: 0.36, y: 0.78 },
+        n2: { x: 0.58, y: 0.22 },
+        m2: { x: 0.56, y: 0.5 },
+        s2: { x: 0.58, y: 0.78 },
+        n3: { x: 0.76, y: 0.30 },
+        s3: { x: 0.76, y: 0.70 },
+        chuteNorth: { x: 0.96, y: 0.30 },
+        chuteSouth: { x: 0.96, y: 0.70 },
+      };
 
-      // First braid split (controlled by Gate 1 at j1)
-      { id: "j1_n1", from: "j1", to: "n1", cx: 0.30, cy: 0.30, width: 28, flow: 0.35 },
-      { id: "j1_m1", from: "j1", to: "m1", cx: 0.33, cy: 0.50, width: 30, flow: 0.35 },
-      { id: "j1_s1", from: "j1", to: "s1", cx: 0.30, cy: 0.70, width: 28, flow: 0.30 },
+      this.channels = [
+        { id: "inlet_j1", from: "inlet", to: "j1", cx: 0.11, cy: 0.5, width: 46, flow: 1.0 },
+        { id: "j1_n1", from: "j1", to: "n1", cx: 0.26, cy: 0.28, width: 26, flow: 0.34 },
+        { id: "j1_m1", from: "j1", to: "m1", cx: 0.28, cy: 0.5, width: 28, flow: 0.33 },
+        { id: "j1_s1", from: "j1", to: "s1", cx: 0.26, cy: 0.72, width: 26, flow: 0.33 },
 
-      // Cross-braid links
-      { id: "n1_n2", from: "n1", to: "n2", cx: 0.54, cy: 0.20, width: 26, flow: 0.25 },
-      { id: "n1_m2", from: "n1", to: "m2", cx: 0.54, cy: 0.38, width: 20, flow: 0.10 },
-      { id: "m1_n2", from: "m1", to: "n2", cx: 0.52, cy: 0.36, width: 22, flow: 0.17 },
-      { id: "m1_s2", from: "m1", to: "s2", cx: 0.52, cy: 0.64, width: 22, flow: 0.18 },
-      { id: "s1_m2", from: "s1", to: "m2", cx: 0.54, cy: 0.62, width: 20, flow: 0.10 },
-      { id: "s1_s2", from: "s1", to: "s2", cx: 0.54, cy: 0.80, width: 26, flow: 0.20 },
+        { id: "n1_n2", from: "n1", to: "n2", cx: 0.47, cy: 0.16, width: 24, flow: 0.24 },
+        { id: "n1_m2", from: "n1", to: "m2", cx: 0.47, cy: 0.36, width: 20, flow: 0.10 },
+        { id: "m1_n2", from: "m1", to: "n2", cx: 0.48, cy: 0.34, width: 20, flow: 0.16 },
+        { id: "m1_s2", from: "m1", to: "s2", cx: 0.48, cy: 0.66, width: 20, flow: 0.17 },
+        { id: "s1_m2", from: "s1", to: "m2", cx: 0.47, cy: 0.64, width: 20, flow: 0.10 },
+        { id: "s1_s2", from: "s1", to: "s2", cx: 0.47, cy: 0.84, width: 24, flow: 0.23 },
 
-      // Output chutes
-      { id: "n2_north", from: "n2", to: "chuteNorth", cx: 0.82, cy: 0.28, width: 36, flow: 0.5 },
-      { id: "m2_north", from: "m2", to: "chuteNorth", cx: 0.78, cy: 0.38, width: 24, flow: 0.1 },
-      { id: "m2_south", from: "m2", to: "chuteSouth", cx: 0.78, cy: 0.62, width: 24, flow: 0.1 },
-      { id: "s2_south", from: "s2", to: "chuteSouth", cx: 0.82, cy: 0.72, width: 36, flow: 0.3 },
-    ];
+        { id: "n2_n3", from: "n2", to: "n3", cx: 0.67, cy: 0.22, width: 26, flow: 0.30 },
+        { id: "m2_n3", from: "m2", to: "n3", cx: 0.66, cy: 0.38, width: 22, flow: 0.10 },
+        { id: "m2_s3", from: "m2", to: "s3", cx: 0.66, cy: 0.62, width: 22, flow: 0.10 },
+        { id: "s2_s3", from: "s2", to: "s3", cx: 0.67, cy: 0.78, width: 26, flow: 0.30 },
 
-    // Bell array acoustic gates at key junctions
-    // state: -1 (steer North), 0 (balanced), +1 (steer South)
-    this.gates = [
-      { id: 1, label: "1", note: "C5", node: "j1", state: 0, freq: BELL_FREQUENCIES[0], pulse: 0, silt: 0 },
-      { id: 2, label: "2", note: "D5", node: "n1", state: 0, freq: BELL_FREQUENCIES[1], pulse: 0, silt: 0 },
-      { id: 3, label: "3", note: "E5", node: "m1", state: 0, freq: BELL_FREQUENCIES[2], pulse: 0, silt: 0 },
-      { id: 4, label: "4", note: "G5", node: "s1", state: 0, freq: BELL_FREQUENCIES[3], pulse: 0, silt: 0 },
-      { id: 5, label: "5", note: "A5", node: "m2", state: 0, freq: BELL_FREQUENCIES[4], pulse: 0, silt: 0 },
-    ];
+        { id: "n3_north", from: "n3", to: "chuteNorth", cx: 0.86, cy: 0.28, width: 34, flow: 0.5 },
+        { id: "s3_south", from: "s3", to: "chuteSouth", cx: 0.86, cy: 0.72, width: 34, flow: 0.5 },
+      ];
+
+      this.gates = [
+        { id: 1, label: "1", note: "C5", node: "j1", state: 0, freq: 523.25, pulse: 0, silt: 0 },
+        { id: 2, label: "2", note: "D5", node: "n1", state: 0, freq: 587.33, pulse: 0, silt: 0 },
+        { id: 3, label: "3", note: "E5", node: "m1", state: 0, freq: 659.25, pulse: 0, silt: 0 },
+        { id: 4, label: "4", note: "F5", node: "s1", state: 0, freq: 698.46, pulse: 0, silt: 0 },
+        { id: 5, label: "5", note: "G5", node: "n2", state: 0, freq: 783.99, pulse: 0, silt: 0 },
+        { id: 6, label: "6", note: "A5", node: "m2", state: 0, freq: 880.0, pulse: 0, silt: 0 },
+        { id: 7, label: "7", note: "B5", node: "s2", state: 0, freq: 987.77, pulse: 0, silt: 0 },
+      ];
+    } else {
+      this.nodes = {
+        inlet: { x: 0.04, y: 0.5 },
+        j1: { x: 0.22, y: 0.5 },
+        n1: { x: 0.42, y: 0.26 },
+        m1: { x: 0.44, y: 0.5 },
+        s1: { x: 0.42, y: 0.74 },
+        n2: { x: 0.66, y: 0.28 },
+        m2: { x: 0.64, y: 0.52 },
+        s2: { x: 0.66, y: 0.72 },
+        chuteNorth: { x: 0.96, y: 0.30 },
+        chuteSouth: { x: 0.96, y: 0.70 },
+      };
+
+      this.channels = [
+        { id: "inlet_j1", from: "inlet", to: "j1", cx: 0.13, cy: 0.5, width: 46, flow: 1.0 },
+        { id: "j1_n1", from: "j1", to: "n1", cx: 0.30, cy: 0.30, width: 28, flow: 0.35 },
+        { id: "j1_m1", from: "j1", to: "m1", cx: 0.33, cy: 0.50, width: 30, flow: 0.35 },
+        { id: "j1_s1", from: "j1", to: "s1", cx: 0.30, cy: 0.70, width: 28, flow: 0.30 },
+        { id: "n1_n2", from: "n1", to: "n2", cx: 0.54, cy: 0.20, width: 26, flow: 0.25 },
+        { id: "n1_m2", from: "n1", to: "m2", cx: 0.54, cy: 0.38, width: 20, flow: 0.10 },
+        { id: "m1_n2", from: "m1", to: "n2", cx: 0.52, cy: 0.36, width: 22, flow: 0.17 },
+        { id: "m1_s2", from: "m1", to: "s2", cx: 0.52, cy: 0.64, width: 22, flow: 0.18 },
+        { id: "s1_m2", from: "s1", to: "m2", cx: 0.54, cy: 0.62, width: 20, flow: 0.10 },
+        { id: "s1_s2", from: "s1", to: "s2", cx: 0.54, cy: 0.80, width: 26, flow: 0.20 },
+        { id: "n2_north", from: "n2", to: "chuteNorth", cx: 0.82, cy: 0.28, width: 36, flow: 0.5 },
+        { id: "m2_north", from: "m2", to: "chuteNorth", cx: 0.78, cy: 0.38, width: 24, flow: 0.1 },
+        { id: "m2_south", from: "m2", to: "chuteSouth", cx: 0.78, cy: 0.62, width: 24, flow: 0.1 },
+        { id: "s2_south", from: "s2", to: "chuteSouth", cx: 0.82, cy: 0.72, width: 36, flow: 0.3 },
+      ];
+
+      this.gates = [
+        { id: 1, label: "1", note: "C5", node: "j1", state: 0, freq: BELL_FREQUENCIES[0], pulse: 0, silt: 0 },
+        { id: 2, label: "2", note: "D5", node: "n1", state: 0, freq: BELL_FREQUENCIES[1], pulse: 0, silt: 0 },
+        { id: 3, label: "3", note: "E5", node: "m1", state: 0, freq: BELL_FREQUENCIES[2], pulse: 0, silt: 0 },
+        { id: 4, label: "4", note: "G5", node: "s1", state: 0, freq: BELL_FREQUENCIES[3], pulse: 0, silt: 0 },
+        { id: 5, label: "5", note: "A5", node: "m2", state: 0, freq: BELL_FREQUENCIES[4], pulse: 0, silt: 0 },
+      ];
+    }
 
     this.northFlow = 0.5;
     this.southFlow = 0.5;
-    this.supply = 1.0; // adjustable water supply (0.3 .. 1.5)
     this.recomputeFlows();
   }
 
@@ -129,6 +175,12 @@ export class BraidedDelta {
       m1_s2: f_m1_s2,
       s1_m2: f_s1_m2,
       s1_s2: f_s1_s2,
+      n2_n3: f_n2,
+      m2_n3: f_m2_north,
+      m2_s3: f_m2_south,
+      s2_s3: f_s2,
+      n3_north: f_n2 + f_m2_north,
+      s3_south: f_s2 + f_m2_south,
       n2_north: f_n2,
       m2_north: f_m2_north,
       m2_south: f_m2_south,

@@ -130,9 +130,12 @@ export class Game {
     });
 
     // Main Menu buttons
-    this.ui.btnPlay.addEventListener("click", () => this.startNewRound(false));
+    this.ui.btnPlay.addEventListener("click", () => this.startNewRound("normal"));
+    if (this.ui.btnHard) {
+      this.ui.btnHard.addEventListener("click", () => this.startNewRound("hard"));
+    }
     if (this.ui.btnTutorial) {
-      this.ui.btnTutorial.addEventListener("click", () => this.startNewRound(true));
+      this.ui.btnTutorial.addEventListener("click", () => this.startNewRound("tutorial"));
     }
     this.ui.btnControls.addEventListener("click", () => {
       this.returnScreen = "menu";
@@ -197,8 +200,10 @@ export class Game {
     }
   }
 
-  startNewRound(isTutorial = false) {
-    this.isTutorial = isTutorial;
+  startNewRound(mode = "normal") {
+    this.isTutorial = mode === "tutorial";
+    this.delta.configure(mode === "hard" ? "hard" : "normal");
+    this.water = new WaterflowSystem(this.delta, mode === "hard" ? 360 : 280);
     this.tutorialStep = 0;
     for (const gate of this.delta.gates) {
       gate.state = 0;
@@ -208,10 +213,20 @@ export class Game {
     this.delta.setSupply(1.0);
     this.delta.recomputeFlows();
 
-    if (isTutorial) {
+    if (this.isTutorial) {
       this.targetNorth = 0.6;
       this.chordSequence = ["C5", "E5", "G5"];
       this.timeLeft = 999;
+    } else if (mode === "hard") {
+      const options = [0.25, 0.30, 0.35, 0.65, 0.70, 0.75];
+      this.targetNorth = options[Math.floor(Math.random() * options.length)];
+      const hardChords = [
+        ["C5", "E5", "G5", "B5"],
+        ["D5", "F5", "A5", "G5"],
+        ["C5", "F5", "A5", "B5"],
+      ];
+      this.chordSequence = hardChords[Math.floor(Math.random() * hardChords.length)];
+      this.timeLeft = 40;
     } else {
       const options = [0.25, 0.30, 0.35, 0.40, 0.60, 0.65, 0.70, 0.75];
       this.targetNorth = options[Math.floor(Math.random() * options.length)];
