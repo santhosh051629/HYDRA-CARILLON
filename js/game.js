@@ -59,6 +59,13 @@ export class Game {
 
       if (this.state === "playing") {
         this.keys.add(e.code);
+        if (e.code === "KeyE" || e.code === "KeyF") {
+          const nearby = this.getNearbyGate();
+          if (nearby) {
+            this.triggerGate(nearby);
+          }
+          return;
+        }
         const num = parseInt(e.key, 10);
         if (num >= 1 && num <= this.delta.gates.length) {
           this.triggerGate(this.delta.gates[num - 1]);
@@ -306,9 +313,26 @@ export class Game {
     }
   }
 
+  getNearbyGate(maxDist = 64) {
+    let closest = null;
+    let bestDist = maxDist;
+    for (const gate of this.delta.gates) {
+      const n = this.delta.nodes[gate.node];
+      const gx = n.x * this.width;
+      const gy = n.y * this.height;
+      const dist = Math.hypot(this.player.x - gx, this.player.y - gy);
+      if (dist <= bestDist) {
+        bestDist = dist;
+        closest = gate;
+      }
+    }
+    return closest;
+  }
+
   draw() {
     this.ctx.clearRect(0, 0, this.width, this.height);
-    this.delta.draw(this.ctx, this.width, this.height);
+    const nearby = this.state === "playing" ? this.getNearbyGate() : null;
+    this.delta.draw(this.ctx, this.width, this.height, nearby ? nearby.id : null);
     this.water.draw(this.ctx, this.width, this.height);
     if (this.state === "playing" || this.state === "paused") {
       this.player.draw(this.ctx);

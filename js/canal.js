@@ -45,11 +45,11 @@ export class BraidedDelta {
     // Bell array acoustic gates at key junctions
     // state: -1 (steer North), 0 (balanced), +1 (steer South)
     this.gates = [
-      { id: 1, label: "1", node: "j1", state: 0, freq: BELL_FREQUENCIES[0], pulse: 0 },
-      { id: 2, label: "2", node: "n1", state: 0, freq: BELL_FREQUENCIES[1], pulse: 0 },
-      { id: 3, label: "3", node: "m1", state: 0, freq: BELL_FREQUENCIES[2], pulse: 0 },
-      { id: 4, label: "4", node: "s1", state: 0, freq: BELL_FREQUENCIES[3], pulse: 0 },
-      { id: 5, label: "5", node: "m2", state: 0, freq: BELL_FREQUENCIES[4], pulse: 0 },
+      { id: 1, label: "1", note: "C5", node: "j1", state: 0, freq: BELL_FREQUENCIES[0], pulse: 0 },
+      { id: 2, label: "2", note: "D5", node: "n1", state: 0, freq: BELL_FREQUENCIES[1], pulse: 0 },
+      { id: 3, label: "3", note: "E5", node: "m1", state: 0, freq: BELL_FREQUENCIES[2], pulse: 0 },
+      { id: 4, label: "4", note: "G5", node: "s1", state: 0, freq: BELL_FREQUENCIES[3], pulse: 0 },
+      { id: 5, label: "5", note: "A5", node: "m2", state: 0, freq: BELL_FREQUENCIES[4], pulse: 0 },
     ];
 
     this.northFlow = 0.5;
@@ -159,7 +159,7 @@ export class BraidedDelta {
     }
   }
 
-  draw(ctx, width, height) {
+  draw(ctx, width, height, nearbyGateId = null) {
     // Draw canal banks (outer)
     ctx.save();
     ctx.lineCap = "round";
@@ -207,6 +207,22 @@ export class BraidedDelta {
         ctx.strokeStyle = `rgba(242, 204, 96, ${(gate.pulse * 0.8).toFixed(2)})`;
         ctx.lineWidth = 2.5;
         ctx.stroke();
+      }
+
+      // Highlight ring if player is in strike range
+      if (gate.id === nearbyGateId) {
+        ctx.beginPath();
+        ctx.arc(gx, gy, 24, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(242, 204, 96, 0.9)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#f2cc60";
+        ctx.font = "bold 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`[E] Strike (${gate.note})`, gx, gy - 28);
       }
 
       // Bell housing
